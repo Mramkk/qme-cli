@@ -332,8 +332,8 @@ function buildSprintDraft({ args = [], title, greeting, intro }) {
 
     `<br>`,
     `<table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width: 100%;">`,
-    `<thead style="background-color: #f2f2f2;"><tr><th align="left">Task</th><th align="left">Status</th></tr></thead>`,
-    `<tbody><tr><td>Task 1</td><td>Completed</td></tr></tbody>`,
+    `<thead style="background-color: #f2f2f2;"><tr>  <th align="left">Project</th><th align="left">Task</th><th align="left">Status</th></tr></thead>`,
+    `<tbody><tr><td>Demo</td><td>Task 1</td><td>Completed</td></tr></tbody>`,
     `</table>`,
     `<p>Kindly let us know if any additional priorities need to be included.</p>`,
   ].join("");
