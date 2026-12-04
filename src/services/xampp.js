@@ -286,8 +286,6 @@ function createXamppSwitch({
 
     if (currentVersion.toLowerCase() === requestedVersion.toLowerCase()) {
       console.log(chalk.yellow(`ℹ️ XAMPP ${requestedVersion} is already active`));
-      console.log(chalk.green("✅ Starting XAMPP with the current version..."));
-      runXamppStart();
       return;
     }
 
@@ -351,8 +349,6 @@ function createXamppSwitch({
     console.log(chalk.green(`✅ Switched XAMPP from ${currentVersion} to ${requestedVersion}`));
     console.log(chalk.green(`✅ Active folder: ${xamppRoot}`));
     console.log(chalk.green(`✅ Previous active folder renamed as: ${currentVersionDir}`));
-    console.log(chalk.green("✅ Starting XAMPP with switched version..."));
-    runXamppStart();
   }
 
   return runXamppSwitch;
