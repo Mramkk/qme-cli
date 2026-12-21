@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const { execSync } = require("child_process");
 
 const PRIMARY_CONFIG_PATH = path.join(os.homedir(), ".qme-cli.json");
 const FALLBACK_CONFIG_PATH = path.join(os.homedir(), ".mycli.json");
@@ -11,7 +12,7 @@ const DEFAULT_BRANCH = "main";
 
 function loadRawConfig() {
     if (!fs.existsSync(CONFIG_PATH)) {
-        return { repos: {}, system: { aliases: {}, projects: [] } };
+        return { repos: [], system: { aliases: {}, projects: [] } };
     }
 
     const parsed = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
@@ -47,7 +48,7 @@ function getConfigPath() {
 
 function ensureConfigFile() {
     if (!fs.existsSync(CONFIG_PATH)) {
-        saveRawConfig({ repos: {}, system: { aliases: {}, projects: [] } });
+        saveRawConfig({ repos: [], system: { aliases: {}, projects: [] } });
     }
 
     return CONFIG_PATH;
@@ -213,44 +214,130 @@ function getSavedProjects() {
         });
 }
 
-function loadOrCreateRepoConfig(repoUrl) {
+function getCurrentRepoDirectory() {
+    try {
+        return path.normalize(execSync("git rev-parse --show-toplevel", {
+            encoding: "utf8",
+            stdio: ["ignore", "pipe", "ignore"]
+        }).trim());
+    } catch {
+        return path.normalize(process.cwd());
+    }
+}
+
+function normalizeRepoDirectory(directory) {
+    const value = String(directory || "").trim();
+    return value ? path.normalize(path.resolve(value)) : "";
+}
+
+function repoDirectoryMatches(left, right) {
+    return normalizeRepoDirectory(left).toLowerCase() === normalizeRepoDirectory(right).toLowerCase();
+}
+
+function getRepoEntries(config) {
+    if (Array.isArray(config.repos)) {
+        return config.repos
+            .filter((entry) => entry && typeof entry === "object")
+            .map((entry) => ({ ...entry, url: String(entry.url || "").trim() }))
+            .filter((entry) => entry.url);
+    }
+
+    if (config.repos && typeof config.repos === "object") {
+        return Object.entries(config.repos)
+            .filter(([, entry]) => entry && typeof entry === "object")
+            .map(([url, entry]) => ({ ...entry, url: String(url).trim() }))
+            .filter((entry) => entry.url);
+    }
+
+    return [];
+}
+
+function saveRepoEntries(config, entries) {
+    config.repos = entries;
+}
+
+function findRepoEntry(entries, repoUrl, directory) {
+    const directoryValue = normalizeRepoDirectory(directory);
+    return entries.find((entry) =>
+        entry.url === repoUrl && entry.directory && repoDirectoryMatches(entry.directory, directoryValue)
+    ) || entries.find((entry) => entry.url === repoUrl && !entry.directory);
+}
+
+function claimLegacyRepoDirectory(repo, directory) {
+    if (repo && !repo.directory) {
+        repo.directory = normalizeRepoDirectory(directory);
+    }
+    return repo;
+}
+
+function loadOrCreateRepoConfig(repoUrl, directory = getCurrentRepoDirectory()) {
     const config = loadRawConfig();
 
-    if (!config.repos) {
-        config.repos = {};
-    }
+    const repoDirectory = normalizeRepoDirectory(directory);
+    const entries = getRepoEntries(config);
+    let repo = claimLegacyRepoDirectory(
+        findRepoEntry(entries, repoUrl, repoDirectory),
+        repoDirectory,
+    );
 
-    if (!config.repos[repoUrl]) {
-        config.repos[repoUrl] = {
-            remoteBranch: DEFAULT_BRANCH
+    if (!repo) {
+        repo = {
+            url: repoUrl,
+            directory: repoDirectory,
+            pullBranch: DEFAULT_BRANCH,
+            createdAt: new Date().toISOString(),
         };
+        entries.push(repo);
+        saveRepoEntries(config, entries);
         saveRawConfig(config);
     }
 
-    if (!config.repos[repoUrl].remoteBranch) {
-        config.repos[repoUrl].remoteBranch = DEFAULT_BRANCH;
+    if (!repo.pullBranch) {
+        repo.pullBranch = repo.remoteBranch || DEFAULT_BRANCH;
+    }
+    if (!repo.createdAt) {
+        repo.createdAt = new Date().toISOString();
+    }
+    if (Object.prototype.hasOwnProperty.call(repo, "remoteBranch")) {
+        delete repo.remoteBranch;
+        saveRepoEntries(config, entries);
         saveRawConfig(config);
     }
+
+    saveRepoEntries(config, entries);
+    saveRawConfig(config);
 
     return {
         repoUrl,
-        remoteBranch: config.repos[repoUrl].remoteBranch,
-        project_id: config.repos[repoUrl].project_id
+        directory: repo.directory || repoDirectory,
+        pullBranch: repo.pullBranch,
+        project_id: repo.project_id
     };
 }
 
-function setRemoteBranchForRepo(repoUrl, branch) {
+function setRemoteBranchForRepo(repoUrl, branch, directory = getCurrentRepoDirectory()) {
     const config = loadRawConfig();
 
-    if (!config.repos) {
-        config.repos = {};
+    const repoDirectory = normalizeRepoDirectory(directory);
+    const entries = getRepoEntries(config);
+    let repo = claimLegacyRepoDirectory(
+        findRepoEntry(entries, repoUrl, repoDirectory),
+        repoDirectory,
+    );
+    if (!repo) {
+        repo = {
+            url: repoUrl,
+            directory: repoDirectory,
+            createdAt: new Date().toISOString(),
+        };
+        entries.push(repo);
     }
-
-    if (!config.repos[repoUrl]) {
-        config.repos[repoUrl] = {};
+    if (!repo.createdAt) {
+        repo.createdAt = new Date().toISOString();
     }
-
-    config.repos[repoUrl].remoteBranch = branch;
+    repo.pullBranch = branch;
+    delete repo.remoteBranch;
+    saveRepoEntries(config, entries);
 
     saveRawConfig(config);
 
@@ -259,25 +346,36 @@ function setRemoteBranchForRepo(repoUrl, branch) {
     console.log(`📄 Config updated: ${CONFIG_PATH}`);
 }
 
-function getRemoteBranchForRepo(repoUrl) {
+function getRemoteBranchForRepo(repoUrl, directory = getCurrentRepoDirectory()) {
     const config = loadRawConfig();
-    const repo = config.repos && config.repos[repoUrl];
-    const remoteBranch = String(repo?.remoteBranch || DEFAULT_BRANCH).trim();
-    return remoteBranch || DEFAULT_BRANCH;
+    const repo = findRepoEntry(getRepoEntries(config), repoUrl, directory);
+    const pullBranch = String(repo?.pullBranch || repo?.remoteBranch || DEFAULT_BRANCH).trim();
+    return pullBranch || DEFAULT_BRANCH;
 }
 
-function setProjectIdForRepo(repoUrl, projectId) {
+function setProjectIdForRepo(repoUrl, projectId, directory = getCurrentRepoDirectory()) {
     const config = loadRawConfig();
 
-    if (!config.repos) {
-        config.repos = {};
+    const repoDirectory = normalizeRepoDirectory(directory);
+    const entries = getRepoEntries(config);
+    let repo = claimLegacyRepoDirectory(
+        findRepoEntry(entries, repoUrl, repoDirectory),
+        repoDirectory,
+    );
+    if (!repo) {
+        repo = {
+            url: repoUrl,
+            directory: repoDirectory,
+            createdAt: new Date().toISOString(),
+        };
+        entries.push(repo);
     }
-
-    if (!config.repos[repoUrl]) {
-        config.repos[repoUrl] = {};
+    if (!repo.createdAt) {
+        repo.createdAt = new Date().toISOString();
     }
-
-    config.repos[repoUrl].project_id = projectId;
+    repo.project_id = projectId;
+    delete repo.remoteBranch;
+    saveRepoEntries(config, entries);
     saveRawConfig(config);
 
     console.log(`✅ Project ID set to: ${projectId}`);
@@ -293,7 +391,7 @@ function exportConfig(destinationPath) {
     const sourceExists = fs.existsSync(CONFIG_PATH);
     const content = sourceExists
         ? fs.readFileSync(CONFIG_PATH, "utf8")
-        : JSON.stringify({ repos: {}, system: { aliases: {} } }, null, 2);
+        : JSON.stringify({ repos: [], system: { aliases: {} } }, null, 2);
 
     fs.mkdirSync(path.dirname(outputPath), { recursive: true });
     fs.writeFileSync(outputPath, content, "utf8");

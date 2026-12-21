@@ -1055,7 +1055,7 @@ async function runGitSyncOnce() {
 
   const repoConfig = loadOrCreateRepoConfig(repoUrl);
   const currentBranch = getCurrentBranch();
-  const configuredRemoteBranch = repoConfig.remoteBranch;
+  const configuredRemoteBranch = repoConfig.pullBranch;
   const remoteBranch = normalizePullBranch(configuredRemoteBranch, currentBranch);
 
   if (remoteBranch !== configuredRemoteBranch) {
