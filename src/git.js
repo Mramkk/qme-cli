@@ -27,7 +27,8 @@ const { loadOrCreateRepoConfig, getGitUsers, addOrUpdateGitUser, removeGitUser, 
 const REMOTE = "origin";
 
 function formatSavedGitUser(user) {
-  return `${user.name} <${user.email}>`;
+  const provider = String(user?.provider || "").trim();
+  return `${user.name} <${user.email}>${provider ? ` (${provider})` : ""}`;
 }
 
 function isGitLabRepo(repoUrl) {
