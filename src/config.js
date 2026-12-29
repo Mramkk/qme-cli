@@ -307,11 +307,14 @@ function loadOrCreateRepoConfig(repoUrl, directory = getCurrentRepoDirectory()) 
     saveRepoEntries(config, entries);
     saveRawConfig(config);
 
+    const configuredUser = normalizeGitUserEntry(repo.user);
+
     return {
         repoUrl,
         directory: repo.directory || repoDirectory,
         pullBranch: repo.pullBranch,
-        project_id: repo.project_id
+        project_id: repo.project_id,
+        ...(configuredUser ? { user: configuredUser } : {}),
     };
 }
 
@@ -381,6 +384,38 @@ function setProjectIdForRepo(repoUrl, projectId, directory = getCurrentRepoDirec
     console.log(`✅ Project ID set to: ${projectId}`);
     console.log(`🔗 Repo: ${repoUrl}`);
     console.log(`📄 Config updated: ${CONFIG_PATH}`);
+}
+
+function setGitUserForRepo(repoUrl, user, directory = getCurrentRepoDirectory()) {
+    const normalizedUser = normalizeGitUserEntry(user);
+    if (!normalizedUser) {
+        return false;
+    }
+
+    const config = loadRawConfig();
+    const repoDirectory = normalizeRepoDirectory(directory);
+    const entries = getRepoEntries(config);
+    let repo = claimLegacyRepoDirectory(
+        findRepoEntry(entries, repoUrl, repoDirectory),
+        repoDirectory,
+    );
+
+    if (!repo) {
+        repo = {
+            url: repoUrl,
+            directory: repoDirectory,
+            createdAt: new Date().toISOString(),
+        };
+        entries.push(repo);
+    }
+
+    if (!repo.createdAt) {
+        repo.createdAt = new Date().toISOString();
+    }
+    repo.user = normalizedUser;
+    saveRepoEntries(config, entries);
+    saveRawConfig(config);
+    return true;
 }
 
 function exportConfig(destinationPath) {
@@ -726,6 +761,7 @@ module.exports = {
     getRemoteBranchForRepo,
     setRemoteBranchForRepo,
     setProjectIdForRepo,
+    setGitUserForRepo,
     exportConfig,
     setXamppPath,
     clearXamppPath,

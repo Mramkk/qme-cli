@@ -22,7 +22,7 @@ const {
   getProjectRepoUrl,
   getCurrentBranch,
 } = require("./utils.js");
-const { loadOrCreateRepoConfig, getGitUsers, addOrUpdateGitUser, removeGitUser, getConfigPath, setRemoteBranchForRepo, setProjectIdForRepo } = require("./config.js");
+const { loadOrCreateRepoConfig, getGitUsers, addOrUpdateGitUser, removeGitUser, getConfigPath, setRemoteBranchForRepo, setProjectIdForRepo, setGitUserForRepo } = require("./config.js");
 
 const REMOTE = "origin";
 
@@ -206,6 +206,52 @@ function getGlobalGitConfigValue(key) {
 function setGlobalGitConfigValue(key, value) {
   const safeValue = String(value ?? "").replace(/"/g, '\\"');
   execSync(`git config --global ${key} "${safeValue}"`, { stdio: "ignore" });
+}
+
+function gitUsersMatch(left, right) {
+  return Boolean(left?.name && left?.email && right?.name && right?.email) &&
+    String(left.name).trim().toLowerCase() === String(right.name).trim().toLowerCase() &&
+    String(left.email).trim().toLowerCase() === String(right.email).trim().toLowerCase();
+}
+
+async function ensureRepoGitUser(repoUser, options = {}) {
+  if (!repoUser?.name || !repoUser?.email) {
+    return true;
+  }
+
+  const getGlobalUser = options.getGlobalUser || (() => getGitUser("--global"));
+  const askConfirmation = options.askConfirmation || ((question) => askYesNo(question, false));
+  const setGlobalValue = options.setGlobalValue || setGlobalGitConfigValue;
+  const currentGlobal = getGlobalUser() || { name: "", email: "" };
+  if (gitUsersMatch(currentGlobal, repoUser)) {
+    return true;
+  }
+
+  console.log(chalk.yellow("⚠️ Repository Git user does not match the current global Git user."));
+  console.log(chalk.blueBright("   Repository:"), chalk.green(formatSavedGitUser(repoUser)));
+  console.log(
+    chalk.blueBright("   Current global:"),
+    chalk.green(`${currentGlobal.name || "(not set)"} <${currentGlobal.email || "(not set)"}>`),
+  );
+
+  const shouldChange = await askConfirmation(
+    chalk.yellow("Change the global Git user to the repository user?"),
+  );
+  if (!shouldChange) {
+    console.log(chalk.red("❌ Git sync cancelled to prevent using the wrong Git user."));
+    return false;
+  }
+
+  try {
+    setGlobalValue("user.name", repoUser.name);
+    setGlobalValue("user.email", repoUser.email);
+    console.log(chalk.green(`✅ Global Git user changed to ${formatSavedGitUser(repoUser)}`));
+    return true;
+  } catch (error) {
+    console.log(chalk.red("❌ Failed to update the global Git user."));
+    console.log(chalk.yellow(error.message));
+    return false;
+  }
 }
 
 function isInsideGitRepo() {
@@ -1055,6 +1101,19 @@ async function runGitSyncOnce() {
   console.log(chalk.blueBright("🔗 Repo:"), chalk.cyan(repoUrl));
 
   const repoConfig = loadOrCreateRepoConfig(repoUrl);
+  if (!repoConfig.user) {
+    console.log(chalk.yellow("⚠️ No Git user is configured for this repository."));
+    const selectedUser = await selectSavedGitUser("👥 Select a Git user for this repository:", false);
+    if (!selectedUser || !setGitUserForRepo(repoUrl, selectedUser, repoConfig.directory)) {
+      console.log(chalk.red("❌ Git sync cancelled because no repository Git user was selected."));
+      return true;
+    }
+    repoConfig.user = selectedUser;
+    console.log(chalk.green(`✅ Repository Git user saved as ${formatSavedGitUser(selectedUser)}`));
+  }
+  if (!(await ensureRepoGitUser(repoConfig.user))) {
+    return true;
+  }
   const currentBranch = getCurrentBranch();
   const configuredRemoteBranch = repoConfig.pullBranch;
   const remoteBranch = normalizePullBranch(configuredRemoteBranch, currentBranch);
@@ -3000,6 +3059,8 @@ async function selectGitUserForSsh() {
 }
 module.exports = {
   runGitSync,
+  ensureRepoGitUser,
+  gitUsersMatch,
   runGitReset,
   runGitOpen,
   runGitRemove,

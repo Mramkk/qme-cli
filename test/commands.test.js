@@ -9,6 +9,7 @@ const { runMysqlCommand } = require("../src/commands/mysql");
 const { runNodeToolCommand } = require("../src/commands/node-tools");
 const { runXamppCommand } = require("../src/commands/xampp");
 const { runProjectListCommand } = require("../src/commands/project-list");
+const { ensureRepoGitUser } = require("../src/git");
 
 test("ip command prints the detected address", () => {
   const originalLog = console.log;
@@ -140,4 +141,48 @@ test("project selection does not start XAMPP for Laravel or PHP projects", async
 
   assert.equal(xamppStarted, false);
   assert.deepEqual(opened, ["C:\\projects\\laravel-app"]);
+});
+
+test("repository Git user accepts a matching global user", async () => {
+  const result = await ensureRepoGitUser(
+    { name: "Repo User", email: "repo@example.com" },
+    { getGlobalUser: () => ({ name: "repo user", email: "REPO@example.com" }) },
+  );
+
+  assert.equal(result, true);
+});
+
+test("repository Git user can update a mismatched global user", async () => {
+  const updates = [];
+  const result = await ensureRepoGitUser(
+    { name: "Repo User", email: "repo@example.com" },
+    {
+      getGlobalUser: () => ({ name: "Other User", email: "other@example.com" }),
+      askConfirmation: async () => true,
+      setGlobalValue: (key, value) => updates.push([key, value]),
+    },
+  );
+
+  assert.equal(result, true);
+  assert.deepEqual(updates, [
+    ["user.name", "Repo User"],
+    ["user.email", "repo@example.com"],
+  ]);
+});
+
+test("repository Git user cancels sync when mismatch is rejected", async () => {
+  let changed = false;
+  const result = await ensureRepoGitUser(
+    { name: "Repo User", email: "repo@example.com" },
+    {
+      getGlobalUser: () => ({ name: "Other User", email: "other@example.com" }),
+      askConfirmation: async () => false,
+      setGlobalValue: () => {
+        changed = true;
+      },
+    },
+  );
+
+  assert.equal(result, false);
+  assert.equal(changed, false);
 });
