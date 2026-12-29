@@ -4,6 +4,8 @@
 repository settings and selected QME preferences, including Git users, saved
 project data, automatic-update preference, XAMPP settings, and aliases.
 
+[← Back to README](README.md)
+
 ## Open the configuration menu
 
 Run:

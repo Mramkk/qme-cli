@@ -4,6 +4,8 @@
 committing or stashing work, pulling from a configured branch, pushing the
 current branch, and managing branches and history.
 
+[← Back to README](README.md)
+
 ## Start the command
 
 Run it inside a Git working tree:
