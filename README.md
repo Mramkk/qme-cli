@@ -34,23 +34,11 @@ The Push option pushes the current local branch without pulling first. Choose Ab
 qme git users
 ```
 
-`qme git users` is an interactive Git account manager. It lets you save
-multiple Git identities and switch between them without re-entering account
-details each time.
+`qme git users` is an interactive Git account manager for saving identities,
+switching SSH keys, testing connections, and setting the global Git user.
 
-From the menu you can:
-
-- View saved Git users and see which SSH identity is currently active
-- Add or remove a saved user with a name, email, and optional provider
-- Generate an SSH key and update the SSH configuration for a user
-- Test the user’s SSH connection, using GitHub or GitLab as the default host
-- Activate a user’s SSH identity in `~/.ssh/config`
-- Set the selected user as the global Git user
-- View the current global Git user or clear the terminal
-
-Users are matched by name, email, and provider, allowing separate GitHub and
-GitLab identities to use the same email address. Generated SSH identity files
-are saved in QME config for future connection tests.
+See the complete [QME Git Users guide](qme-git-users.md) for setup steps,
+menu actions, SSH configuration, aliases, and troubleshooting.
 
 ## QME config
 
