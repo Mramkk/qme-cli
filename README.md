@@ -31,7 +31,7 @@ qme git users
 switching SSH keys, testing connections, and setting the global Git user.
 
 See the complete [QME Git Users guide](docs/qme-git-users.md) for setup steps,
-menu actions, SSH configuration, aliases, and troubleshooting.
+menu actions, SSH configuration, and troubleshooting.
 
 ## QME config
 

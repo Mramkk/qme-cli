@@ -2,7 +2,7 @@
 
 `qme config` manages QME's user configuration file. The configuration stores
 repository settings and selected QME preferences, including Git users, saved
-project data, automatic-update preference, XAMPP settings, and aliases.
+project data, automatic-update preference, and XAMPP settings.
 
 [← Back to README](../README.md)
 
@@ -104,15 +104,6 @@ qme config auto-update enable
 qme config auto-update disable
 ```
 
-The aliases `on`, `true`, `off`, and `false` are also accepted. The equivalent
-`update-check` command is supported:
-
-```bash
-qme config update-check --show
-qme config update-check enable
-qme config update-check disable
-```
-
 QME prints the configuration path after showing or changing this setting.
 
 ## Configure XAMPP
@@ -136,8 +127,6 @@ Clear it:
 ```bash
 qme config xampp-path --clear
 ```
-
-The short form `-s` can be used instead of `--show`.
 
 ### Save or show the current XAMPP version
 
@@ -170,7 +159,6 @@ The configuration can contain the following data:
 | --- | --- |
 | `repos` | Remote URL, configured pull branch, and GitLab project ID for a repository. |
 | `system.gitUsers` | Saved Git name, email, provider, SSH host, and identity file. |
-| `system.aliases` | QME command aliases. |
 | `system.projects` | Recently used project paths and project metadata. |
 | `system.updateCheck` | Automatic update-check preference. |
 | `system.xamppPath` | Saved XAMPP installation path. |

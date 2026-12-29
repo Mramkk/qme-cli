@@ -14,12 +14,6 @@ Run it inside a Git working tree:
 qme git sync
 ```
 
-The legacy alias is also supported:
-
-```bash
-qme gsync
-```
-
 QME stops with `Not a Git repository` when the current directory is not inside
 a Git work tree.
 
