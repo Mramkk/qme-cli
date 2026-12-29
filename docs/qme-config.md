@@ -1,8 +1,7 @@
 # QME Config
 
 `qme config` manages QME's user configuration file. The configuration stores
-repository settings and selected QME preferences, including Git users, saved
-project data, automatic-update preference, and XAMPP settings.
+repository settings and selected QME preferences.
 
 [← Back to README](../README.md)
 
@@ -35,4 +34,3 @@ write configuration or when you choose **Open**.
 
 The file is JSON. Do not edit it while another QME command is writing to it,
 and keep a backup before making manual changes.
-

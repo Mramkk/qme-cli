@@ -36,14 +36,14 @@ is configured, QME uses the current branch.
 
 When there are no uncommitted changes, the default menu action is **Pull**:
 
-| Option | Action |
-| --- | --- |
-| **0 - Pull** | Pull from the configured remote branch. |
-| **1 - Push** | Push the current branch without pulling first. |
-| **2 - Open repo** | Open the repository using the existing QME Git open flow. |
+| Option                          | Action                                                           |
+| ------------------------------- | ---------------------------------------------------------------- |
+| **0 - Pull**              | Pull from the configured remote branch.                          |
+| **1 - Push**              | Push the current branch without pulling first.                   |
+| **2 - Open repo**         | Open the repository using the existing QME Git open flow.        |
 | **3 - Branch management** | Change pull branch, create, checkout, merge, or delete a branch. |
-| **4 - History and reset** | View commit history or reset to a selected commit. |
-| **5 - Clear terminal** | Clear the terminal and return to the workflow. |
+| **4 - History and reset** | View commit history or reset to a selected commit.               |
+| **5 - Clear terminal**    | Clear the terminal and return to the workflow.                   |
 
 For GitLab repositories, the menu also includes **Set project id**. This saves
 the numeric GitLab project ID for the repository and can be used when QME
@@ -54,14 +54,13 @@ current workflow.
 
 ## Working tree with changes
 
-When local changes are detected, QME prints the output of `git status
---porcelain` and offers:
+When local changes are detected, QME prints the output of `git status --porcelain` and offers:
 
-| Option | Action |
-| --- | --- |
-| **0 - Commit** | Stage all changes with `git add -A`, then create a commit. |
-| **1 - Stash** | Stash tracked and untracked changes with `git stash push -u`. |
-| **2 - Abort** | Leave the workflow without changing the repository. |
+| Option               | Action                                                          |
+| -------------------- | --------------------------------------------------------------- |
+| **0 - Commit** | Stage all changes with `git add -A`, then create a commit.    |
+| **1 - Stash**  | Stash tracked and untracked changes with `git stash push -u`. |
+| **2 - Abort**  | Leave the workflow without changing the repository.             |
 
 After a commit, QME asks whether to pull from the configured pull branch. The
 default answer is **No**. After a successful pull, QME asks whether to push the
@@ -101,13 +100,13 @@ prompt defaults to **No**.
 
 If QME finds existing stashes before the status check, it shows a stash menu:
 
-| Option | Action |
-| --- | --- |
-| **0 - Continue** | Continue without changing the stash list. |
-| **1 - Show stash list** | Display the available stashes. |
+| Option                           | Action                                          |
+| -------------------------------- | ----------------------------------------------- |
+| **0 - Continue**           | Continue without changing the stash list.       |
+| **1 - Show stash list**    | Display the available stashes.                  |
 | **2 - Apply latest stash** | Apply the newest stash and keep it in the list. |
-| **3 - Pop latest stash** | Apply the newest stash and remove it. |
-| **4 - Drop latest stash** | Delete the newest stash. |
+| **3 - Pop latest stash**   | Apply the newest stash and remove it.           |
+| **4 - Drop latest stash**  | Delete the newest stash.                        |
 
 Applying or popping a stash is not allowed while the working tree already has
 changes. Commit, stash, or otherwise resolve those changes first.
@@ -119,13 +118,13 @@ message. The default message contains the branch and timestamp.
 
 Choose **Branch management** from the clean-tree menu:
 
-| Option | Action |
-| --- | --- |
-| **0 - Change pull branch** | Select a branch to use for future pulls in this repository. |
-| **1 - Checkout new branch** | Create and checkout a branch from the current branch. |
-| **2 - Checkout branch** | Checkout an existing local branch. |
-| **3 - Merge branch** | Merge a selected local branch with `--no-edit`. |
-| **4 - Delete branch** | Delete a selected local branch using the safe `git branch -d` form. |
+| Option                            | Action                                                                |
+| --------------------------------- | --------------------------------------------------------------------- |
+| **0 - Change pull branch**  | Select a branch to use for future pulls in this repository.           |
+| **1 - Checkout new branch** | Create and checkout a branch from the current branch.                 |
+| **2 - Checkout branch**     | Checkout an existing local branch.                                    |
+| **3 - Merge branch**        | Merge a selected local branch with `--no-edit`.                     |
+| **4 - Delete branch**       | Delete a selected local branch using the safe `git branch -d` form. |
 
 Changing the pull branch changes QME's repository-specific setting; it does not
 rename or checkout the current branch.
@@ -138,14 +137,6 @@ The **History and reset** menu contains:
   in pages of ten commits.
 - **Reset hard** - select a recent commit and choose a reset mode.
 
-The reset modes are:
-
-- `--soft` - move `HEAD` while keeping changes staged.
-- `--mixed` - move `HEAD` and leave changes unstaged.
-- `--hard` - move `HEAD` and discard tracked working-tree changes.
-
-Reset changes can be destructive. Confirm the selected commit and mode before
-continuing, and make a backup or stash important work first.
 
 ## Commit messages
 

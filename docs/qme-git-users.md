@@ -41,14 +41,14 @@ identity already exists, QME asks whether it should be updated.
 
 Choose **Users**, select an identity, and then choose an action:
 
-| Action | Purpose |
-| --- | --- |
-| **Test Connection** | Tests SSH authentication with the saved identity and host. |
-| **Show Details** | Displays the name, email, provider, SSH host, key file, and active status. |
-| **Generate SSH** | Creates an Ed25519 SSH key and associates it with the selected user. |
-| **Active this user** | Updates the matching SSH profile in `~/.ssh/config` to use this key. |
-| **Make global user** | Sets the selected name and email as Git's global identity. |
-| **Remove User** | Removes the saved identity from QME after confirmation. |
+| Action                     | Purpose                                                                    |
+| -------------------------- | -------------------------------------------------------------------------- |
+| **Test Connection**  | Tests SSH authentication with the saved identity and host.                 |
+| **Show Details**     | Displays the name, email, provider, SSH host, key file, and active status. |
+| **Generate SSH**     | Creates an Ed25519 SSH key and associates it with the selected user.       |
+| **Active this user** | Updates the matching SSH profile in `~/.ssh/config` to use this key.     |
+| **Make global user** | Sets the selected name and email as Git's global identity.                 |
+| **Remove User**      | Removes the saved identity from QME after confirmation.                    |
 
 The menu label **Active this user** means “activate this user’s SSH identity.”
 
@@ -105,41 +105,6 @@ commit author.
 You can also use the command without selecting a saved user. When prompted,
 enter the name and email to use as the global Git identity.
 
-## Troubleshooting
-
-### Connection test fails
-
-- Confirm that `ssh` and `ssh-keygen` are installed and available on `PATH`.
-- Confirm that the public key was added to the correct GitHub or GitLab account.
-- Check that the saved SSH hostname matches the remote host.
-- Run **Show Details** and verify that an identity file is saved.
-- Run **Active this user** before testing if multiple keys are configured.
-
-### Commits use the wrong author
-
-SSH authentication and commit author information are independent. Use
-**Make global user**, or check the current values with:
-
-```bash
-git config --global user.name
-git config --global user.email
-```
-
-### The wrong account is used for a remote
-
-Check the repository remote:
-
-```bash
-git remote -v
-```
-
-Then make sure the selected user's SSH hostname matches the remote URL and
-activate that user again.
-
-### A host authenticity prompt appears
-
-The first connection to a host may ask for confirmation. Continue only when
-the hostname is the expected Git provider host.
 
 ## Related commands
 
