@@ -17,7 +17,7 @@ npm i -g @ramkumarbedia/xqme
 qme git sync
 ```
 
-See the complete [QME Git Sync guide](qme-git-sync.md) for the workflow,
+See the complete [QME Git Sync guide](docs/qme-git-sync.md) for the workflow,
 menu options, pull/push behavior, branch management, stash handling, resets,
 and troubleshooting.
 
@@ -30,7 +30,7 @@ qme git users
 `qme git users` is an interactive Git account manager for saving identities,
 switching SSH keys, testing connections, and setting the global Git user.
 
-See the complete [QME Git Users guide](qme-git-users.md) for setup steps,
+See the complete [QME Git Users guide](docs/qme-git-users.md) for setup steps,
 menu actions, SSH configuration, aliases, and troubleshooting.
 
 ## QME config
@@ -39,6 +39,6 @@ menu actions, SSH configuration, aliases, and troubleshooting.
 qme config
 ```
 
-See the complete [QME Config guide](qme-config.md) for opening, exporting,
+See the complete [QME Config guide](docs/qme-config.md) for opening, exporting,
 repository branch settings, automatic update checks, XAMPP settings, and
 configuration safety guidance.

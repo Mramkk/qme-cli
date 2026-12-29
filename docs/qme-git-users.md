@@ -4,7 +4,7 @@
 useful when one computer is used with multiple GitHub, GitLab, or other Git
 accounts.
 
-[← Back to README](README.md)
+[← Back to README](../README.md)
 
 ## Start the command
 
