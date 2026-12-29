@@ -17,16 +17,9 @@ npm i -g @ramkumarbedia/xqme
 qme git sync
 ```
 
-Starts an interactive Git workflow for the current repository. It can help you:
-
-- Pull from the configured remote branch
-- Push the current branch normally or with force-with-lease
-- Change the pull branch
-- Checkout, create, merge, or delete branches
-- Reset local changes or return to an earlier commit
-- Commit or stash local changes before continuing
-
-The Push option pushes the current local branch without pulling first. Choose Abort to leave the workflow without making a change.
+See the complete [QME Git Sync guide](qme-git-sync.md) for the workflow,
+menu options, pull/push behavior, branch management, stash handling, resets,
+and troubleshooting.
 
 ## Git users
 
@@ -46,7 +39,6 @@ menu actions, SSH configuration, aliases, and troubleshooting.
 qme config
 ```
 
-Use this command to:
-
-- Open the QME configuration file in VS Code
-- Export a backup of the QME configuration
+See the complete [QME Config guide](qme-config.md) for opening, exporting,
+repository branch settings, automatic update checks, XAMPP settings, and
+configuration safety guidance.

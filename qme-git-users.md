@@ -103,24 +103,6 @@ commit author.
 You can also use the command without selecting a saved user. When prompted,
 enter the name and email to use as the global Git identity.
 
-## Command aliases
-
-These forms open the same interactive user manager:
-
-```bash
-qme git users
-qme git user
-qme git users switch
-qme git user switch
-```
-
-For direct add or remove flows, use:
-
-```bash
-qme git users add
-qme git users remove
-```
-
 ## Troubleshooting
 
 ### Connection test fails
